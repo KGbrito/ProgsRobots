@@ -18,8 +18,8 @@ public final class Constants {
   public static final int motorPort = 0;
 
   // Padrão das variaveis que vão ser usadas
-  public static final double armDefaultKp = 3.0;
-  public static final double armDefaultKd = 0.0;
+  public static final double armP = .5;
+  public static final double armD = 0.0;
 
   public static final double armKg = 0.0;
   public static final double armKs = 0.0;
@@ -28,23 +28,23 @@ public final class Constants {
 
   
   // Proteção para nao passar do limite
-  public static final double minAngulationArm = 5.0;
+  public static final double minAngulationArm = 0.0;
   public static final double maxAngulationArm = 90.0;
-  
+  public static final double a = 0;
   public static final double maxManualSpeedPerSecond = .30;
   public static final double minManualSpeed = -.30;
   
   public static final int maxAmp = 80;
-  public static final double maxVolts = .02;
+  public static final double maxVolts = .8;
   
-  public static final double ToleranceDegrees = 2.0;
+  public static final double maxPID = .4;
+  public static final double minPID = -.4;
+
+  public static final double Tolerance = 2.0;
   
   // Constantes diversas
-  public static final double startAngle = 0.0;
-  public static final double armLength = 0.0;
+  public static final double startAngleArm = 0.0;
   public static final boolean armInverted = true;
   public static final double LOOP_PERIOD = .02;
-
-
 
 }
