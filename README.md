@@ -1,2 +1,2 @@
 # ProgsRobots
-Programas testes ou funcionas salvos.
+Programas testes ou funcionais salvos.
