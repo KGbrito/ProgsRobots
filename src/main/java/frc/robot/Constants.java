@@ -24,7 +24,7 @@ public final class Constants {
   public static final double armKg = 0.0;
   public static final double armKs = 0.0;
 
-  public static final double armGearRatio = 0; // TODO: Mudar para a quantidade de reduções que esta no NEO
+  public static final double armGearRatio = 25; // Reduções que esta no NEO.
 
   
   // Proteção para nao passar do limite
