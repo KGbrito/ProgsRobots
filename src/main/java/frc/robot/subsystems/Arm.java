@@ -1,7 +1,4 @@
-
 package frc.robot.subsystems;
-
-import java.util.function.DoubleSupplier;
 
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
@@ -47,7 +44,6 @@ public class Arm extends SubsystemBase {
 
         config.closedLoop
                 .p(Constants.armP)
-                .i(0.0)
                 .d(Constants.armD)
                 .outputRange(Constants.minPID, Constants.maxPID);
 
@@ -96,20 +92,9 @@ public class Arm extends SubsystemBase {
                 ClosedLoopSlot.kSlot0,
                 gravityVolts);
     }
-
-    public Command manual(DoubleSupplier axis) {
-
-        return run(() -> {
-
-            double deltaRad = axis.getAsDouble()
-                    * Constants.maxManualSpeedPerSecond
-                    * Constants.LOOP_PERIOD;
-
-            setGoalRad(goalRad + deltaRad);
-
-            applyControl();
-
-        }).withName("ArmManual");
+    
+    public void setReferencePID(double position) {
+         closedLoop.setSetpoint(position, ControlType.kPosition);
     }
 
     public Command irPara(double positionRad) {

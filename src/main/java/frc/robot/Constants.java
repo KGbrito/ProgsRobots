@@ -30,7 +30,9 @@ public final class Constants {
   // Proteção para nao passar do limite
   public static final double minAngulationArm = 0.0;
   public static final double maxAngulationArm = 90.0;
-  public static final double a = 0;
+
+  public static final double actualPositionTEST = 0.0;
+  
   public static final double maxManualSpeedPerSecond = .30;
   public static final double minManualSpeed = -.30;
   
