@@ -15,7 +15,7 @@ package frc.robot;
 public final class Constants {
   // ID das portas do sistema
   public static final int ControllerPort = 0;
-  public static final int motorPort = 0;
+  public static final int motorPort = 11; // TODO: Mudar para o id certo
 
   // Padrão das variaveis que vão ser usadas
   public static final double armP = .5;
