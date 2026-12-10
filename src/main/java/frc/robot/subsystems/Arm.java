@@ -47,7 +47,7 @@ public class Arm extends SubsystemBase {
                 .d(Constants.armD)
                 .outputRange(Constants.minPID, Constants.maxPID);
 
-        double radiansPerMotorRotation = 2.0 / Math.PI * Constants.armGearRatio;
+        double radiansPerMotorRotation =(2.0 * Math.PI) / Constants.armGearRatio;
 
         config.encoder
                 .positionConversionFactor(radiansPerMotorRotation)
