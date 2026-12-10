@@ -13,25 +13,26 @@ package frc.robot;
  * constants are needed, to reduce verbosity.
  */
 public final class Constants {
-  // ID das portas do sistema
+    // ID das portas do sistema
   public static final int ControllerPort = 0;
   public static final int motorPort = 11; // TODO: Mudar para o id certo
 
-  // Padrão das variaveis que vão ser usadas
+  public static final class ControlParameters{
+    // Padrão das variaveis que vão ser usadas
   public static final double armP = .5;
+  public static final double armI = 0;
   public static final double armD = 0.0;
 
   public static final double armKg = 0.0;
   public static final double armKs = 0.0;
 
-  public static final double armGearRatio = 25; // Reduções que esta no NEO.
+  public static final double armGearRatio = 25;
 
-  
-  // Proteção para nao passar do limite
+}
+public static final class LimitsProtection {
+    // Proteção para nao passar do limite
   public static final double minAngulationArm = 0.0;
-  public static final double maxAngulationArm = 90.0;
-
-  public static final double actualPositionTEST = 0.0;
+  public static final double maxAngulationArm = Math.PI / 2.0;
   
   public static final double maxManualSpeedPerSecond = .30;
   public static final double minManualSpeed = -.30;
@@ -42,9 +43,10 @@ public final class Constants {
   public static final double maxPID = .4;
   public static final double minPID = -.4;
 
-  public static final double Tolerance = 2.0;
-  
-  // Constantes diversas
+  public static final double Tolerance = .05;
+}
+
+    // Constantes diversas
   public static final double startAngleArm = 0.0;
   public static final boolean armInverted = true;
   public static final double LOOP_PERIOD = .02;

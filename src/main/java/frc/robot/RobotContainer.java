@@ -7,6 +7,7 @@ package frc.robot;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.commands.irPara;
 import frc.robot.subsystems.Arm;
 
 /** Cria os subsistemas, liga os botões e escolhe o autônomo. */
@@ -25,16 +26,19 @@ public class RobotContainer {
     // Enquanto nenhum outro comando usar o braço: joystick esquerdo move o alvo.
 
     // X sobe até o limite máximo, O desce até o mínimo.
-    controller.a().onTrue(arm.irPara(Constants.maxAngulationArm));
-    controller.b().onTrue(arm.irPara(Constants.minAngulationArm));
+    controller.a().onTrue(
+      new irPara(arm, Constants.LimitsProtection.maxAngulationArm));
+
+    controller.b().onTrue(
+      new irPara(arm, Constants.LimitsProtection.minAngulationArm));
   }
 
   public Command getAutonomousCommand() {
     // Sobe, espera 1 segundo e desce.
     return Commands.sequence(
-            arm.irPara(Constants.maxAngulationArm),
+            new irPara(arm, Constants.LimitsProtection.maxAngulationArm),
             Commands.waitSeconds(1.0),
-            arm.irPara(Constants.minAngulationArm))
+            new irPara(arm,   Constants.LimitsProtection.minAngulationArm))
         .withName("AutoBraco");
   }
 }
