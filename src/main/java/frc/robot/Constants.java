@@ -13,9 +13,21 @@ package frc.robot;
  * constants are needed, to reduce verbosity.
  */
 public final class Constants {
+
+  // Um SPARK MAX brushless com encoder integrado por mecanismo.
+  // Preencha o CAN ID, o alvo em RPM do motor e os ganhos de cada mecanismo.
+  public record RollerSettings(
+      int canId, boolean inverted, int currentLimitAmps, double targetRpm,
+      double kP, double kI, double kD, double kV) {}
+
+  public static final RollerSettings INTAKE =
+      new RollerSettings(-1, false, 20, 0.0, 0.0, 0.0, 0.0, 0.0);
+  public static final RollerSettings INDEXER =
+      new RollerSettings(-1, false, 20, 0.0, 0.0, 0.0, 0.0, 0.0);
+
   // ID das portas do sistema
   public static final int ControllerPort = 0;
-  public static final int motorPort = 11; // TODO: Mudar para o id certo
+  public static final int motorPort = -1; // CAN do braço após refazer a elétrica.
 
   // Padrão das variaveis que vão ser usadas
   public static final double armP = .5;
@@ -29,7 +41,7 @@ public final class Constants {
   
   // Proteção para nao passar do limite
   public static final double minAngulationArm = 0.0;
-  public static final double maxAngulationArm = 90.0;
+  public static final double maxAngulationArm = Math.toRadians(90.0);
 
   public static final double actualPositionTEST = 0.0;
   
@@ -42,7 +54,7 @@ public final class Constants {
   public static final double maxPID = .4;
   public static final double minPID = -.4;
 
-  public static final double Tolerance = 2.0;
+  public static final double Tolerance = Math.toRadians(2.0);
   
   // Constantes diversas
   public static final double startAngleArm = 0.0;

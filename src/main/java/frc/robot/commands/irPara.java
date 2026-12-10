@@ -1,7 +1,7 @@
 package frc.robot.commands;
 
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.subsystems.Arm;
+import frc.robot.subsystems.arm.Arm;
 
 public class irPara extends Command {
 
@@ -27,11 +27,13 @@ public class irPara extends Command {
 
     @Override
     public void end(boolean interrupted) {
-
+        if (interrupted) {
+            arm.stop();
+        }
     }
     
     @Override
     public boolean isFinished() {
-        return false;
+        return arm.isAtGoal();
     }
 }

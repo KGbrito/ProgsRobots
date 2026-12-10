@@ -1,4 +1,4 @@
-package frc.robot.subsystems;
+package frc.robot.subsystems.arm;
 
 import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
@@ -47,7 +47,7 @@ public class Arm extends SubsystemBase {
                 .d(Constants.armD)
                 .outputRange(Constants.minPID, Constants.maxPID);
 
-        double radiansPerMotorRotation =(2.0 * Math.PI) / Constants.armGearRatio;
+        double radiansPerMotorRotation = (2.0 * Math.PI) / Constants.armGearRatio;
 
         config.encoder
                 .positionConversionFactor(radiansPerMotorRotation)
@@ -94,15 +94,22 @@ public class Arm extends SubsystemBase {
     }
     
     public void setReferencePID(double position) {
-         closedLoop.setSetpoint(position, ControlType.kPosition);
+        setGoalRad(position);
+        applyControl();
+    }
+
+    public void stop() {
+        motor.stopMotor();
     }
 
     public Command irPara(double positionRad) {
-
-        return runOnce(() -> setGoalRad(positionRad))
-                .andThen(
-                        run(this::applyControl)
-                                .until(this::isAtGoal))
+        return runOnce(() -> setReferencePID(positionRad))
+                .andThen(run(this::applyControl).until(this::isAtGoal))
+                .finallyDo(interrupted -> {
+                    if (interrupted) {
+                        stop();
+                    }
+                })
                 .withName("ArmIrPara");
     }
 
@@ -110,6 +117,7 @@ public class Arm extends SubsystemBase {
     public void periodic() {
 
         if (DriverStation.isDisabled()) {
+            stop();
             goalRad = encoder.getPosition();
         }
 
