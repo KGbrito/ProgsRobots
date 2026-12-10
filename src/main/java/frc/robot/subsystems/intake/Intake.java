@@ -4,6 +4,6 @@ import frc.robot.Constants;
 
 public final class Intake extends Roller {
   public Intake() {
-    super("Intake", Constants.INTAKE);
+    super("Intake", Constants.Intake.INTAKE);
   }
 }

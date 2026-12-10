@@ -21,7 +21,7 @@ import frc.robot.Constants;
 
 public class Arm extends SubsystemBase {
 
-    private final SparkMax motor = new SparkMax(Constants.motorPort,com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
+    private final SparkMax motor = new SparkMax(Constants.armConstants.motorPort,com.revrobotics.spark.SparkLowLevel.MotorType.kBrushless);
 
     private final RelativeEncoder encoder = motor.getEncoder();
 
@@ -29,7 +29,7 @@ public class Arm extends SubsystemBase {
 
     private final ArmFeedforward aFF = new ArmFeedforward(Constants.ControlParameters.armKs, Constants.ControlParameters.armKg, 0.0);
 
-    private double goalRad = Constants.startAngleArm;
+    private double goalRad = Constants.armConstants.startAngleArm;
 
     public final Trigger atGoal = new Trigger(this::isAtGoal);
 
@@ -38,7 +38,7 @@ public class Arm extends SubsystemBase {
         SparkMaxConfig config = new SparkMaxConfig();
 
         config
-                .inverted(Constants.armInverted)
+                .inverted(Constants.armConstants.armInverted)
                 .idleMode(IdleMode.kBrake)
                 .smartCurrentLimit(Constants.LimitsProtection.maxAmp);
 
@@ -59,7 +59,7 @@ public class Arm extends SubsystemBase {
                 ResetMode.kResetSafeParameters,
                 PersistMode.kPersistParameters);
 
-        encoder.setPosition(Constants.startAngleArm);
+        encoder.setPosition(Constants.armConstants.startAngleArm);
     }
 
     public boolean isAtGoal() {
