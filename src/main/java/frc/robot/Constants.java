@@ -29,33 +29,28 @@ public final class Constants {
   public static final int ControllerPort = 0;
   public static final int motorPort = -1; // CAN do braço após refazer a elétrica.
 
-  // Padrão das variaveis que vão ser usadas
-  public static final double armP = .5;
-  public static final double armD = 0.0;
+  public static final class ControlParameters {
+    public static final double armP = 0.5;
+    public static final double armI = 0.0;
+    public static final double armD = 0.0;
+    public static final double armKg = 0.0;
+    public static final double armKs = 0.0;
+    public static final double armGearRatio = 25.0;
+  }
 
-  public static final double armKg = 0.0;
-  public static final double armKs = 0.0;
+  public static final class LimitsProtection {
+    public static final double minAngulationArm = 0.0;
+    public static final double maxAngulationArm = Math.toRadians(90.0);
+    public static final double actualPositionTEST = 0.0;
+    public static final double maxManualSpeedPerSecond = 0.30;
+    public static final double minManualSpeed = -0.30;
+    public static final int maxAmp = 80;
+    public static final double maxVolts = 0.8;
+    public static final double maxPID = 0.4;
+    public static final double minPID = -0.4;
+    public static final double Tolerance = Math.toRadians(2.0);
+  }
 
-  public static final double armGearRatio = 25; // Reduções que esta no NEO.
-
-  
-  // Proteção para nao passar do limite
-  public static final double minAngulationArm = 0.0;
-  public static final double maxAngulationArm = Math.toRadians(90.0);
-
-  public static final double actualPositionTEST = 0.0;
-  
-  public static final double maxManualSpeedPerSecond = .30;
-  public static final double minManualSpeed = -.30;
-  
-  public static final int maxAmp = 80;
-  public static final double maxVolts = .8;
-  
-  public static final double maxPID = .4;
-  public static final double minPID = -.4;
-
-  public static final double Tolerance = Math.toRadians(2.0);
-  
   // Constantes diversas
   public static final double startAngleArm = 0.0;
   public static final boolean armInverted = true;

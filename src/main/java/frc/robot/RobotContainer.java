@@ -62,7 +62,7 @@ public class RobotContainer {
   private void configureBindings() {
     if (arm != null) {
       controller.y().and(DriverStation::isTeleopEnabled)
-          .onTrue(arm.irPara(Constants.maxAngulationArm));
+          .onTrue(arm.irPara(Constants.LimitsProtection.maxAngulationArm));
     }
   }
 
@@ -183,9 +183,9 @@ public class RobotContainer {
     }
     // Sobe, espera 1 segundo e desce.
     return Commands.sequence(
-            arm.irPara(Constants.maxAngulationArm),
+            arm.irPara(Constants.LimitsProtection.maxAngulationArm),
             Commands.waitSeconds(1.0),
-            arm.irPara(Constants.minAngulationArm))
+            arm.irPara(Constants.LimitsProtection.minAngulationArm))
         .withName("AutoBraco");
   }
 }

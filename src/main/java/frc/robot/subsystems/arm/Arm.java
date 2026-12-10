@@ -27,7 +27,7 @@ public class Arm extends SubsystemBase {
 
     private final SparkClosedLoopController closedLoop = motor.getClosedLoopController();
 
-    private final ArmFeedforward aFF = new ArmFeedforward(Constants.armKs, Constants.armKg, 0.0);
+    private final ArmFeedforward aFF = new ArmFeedforward(Constants.ControlParameters.armKs, Constants.ControlParameters.armKg, 0.0);
 
     private double goalRad = Constants.startAngleArm;
 
@@ -40,14 +40,15 @@ public class Arm extends SubsystemBase {
         config
                 .inverted(Constants.armInverted)
                 .idleMode(IdleMode.kBrake)
-                .smartCurrentLimit(Constants.maxAmp);
+                .smartCurrentLimit(Constants.LimitsProtection.maxAmp);
 
         config.closedLoop
-                .p(Constants.armP)
-                .d(Constants.armD)
-                .outputRange(Constants.minPID, Constants.maxPID);
+                .p(Constants.ControlParameters.armP)
+                .i(Constants.ControlParameters.armI)
+                .d(Constants.ControlParameters.armD)
+                .outputRange(Constants.LimitsProtection.minPID, Constants.LimitsProtection.maxPID);
 
-        double radiansPerMotorRotation = (2.0 * Math.PI) / Constants.armGearRatio;
+        double radiansPerMotorRotation = (2.0 * Math.PI) / Constants.ControlParameters.armGearRatio;
 
         config.encoder
                 .positionConversionFactor(radiansPerMotorRotation)
@@ -65,7 +66,7 @@ public class Arm extends SubsystemBase {
 
         double error = Math.abs(goalRad - encoder.getPosition());
 
-        return error <= Constants.Tolerance;
+        return error <= Constants.LimitsProtection.Tolerance;
     }
 
     public double getPositionRad() {
@@ -76,8 +77,8 @@ public class Arm extends SubsystemBase {
 
         goalRad = MathUtil.clamp(
                 positionRad,
-                Constants.minAngulationArm,
-                Constants.maxAngulationArm);
+                Constants.LimitsProtection.minAngulationArm,
+                Constants.LimitsProtection.maxAngulationArm);
     }
 
     public void applyControl() {
