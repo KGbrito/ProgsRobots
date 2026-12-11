@@ -1,0 +1,9 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven { url = uri("https://frcmaven.wpi.edu/artifactory/release") }
+        def wpilib = new File(System.getenv("PUBLIC") ?: "C:/Users/Public", "wpilib/2026/maven")
+        maven { url = wpilib.toURI() }
+    }
+}
+rootProject.name = "RobotsArqNova"
