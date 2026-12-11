@@ -64,7 +64,7 @@ public final class Elevator extends SubsystemBase {
       targetMeters = Double.NaN;
       referenceMeters = Double.NaN;
     } else if (Double.isFinite(targetMeters)) {
-      double stepMeters = MAX_REFERENCE_SPEED_MPS * Constants.LOOP_PERIOD;
+      double stepMeters = MAX_REFERENCE_SPEED_MPS * Constants.armConstants.LOOP_PERIOD;
       // Limita o avanço da referência em relação ao carro mesmo se ele travar.
       double next = referenceMeters + MathUtil.clamp(targetMeters - referenceMeters,
           -stepMeters, stepMeters);

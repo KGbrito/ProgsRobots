@@ -38,7 +38,7 @@ public class RobotContainer {
 
   private final Arm arm = createArm();
 
-  private final CommandXboxController controller = new CommandXboxController(Constants.ControllerPort);
+  private final CommandXboxController controller = new CommandXboxController(Constants.armConstants.ControllerPort);
 
   public RobotContainer() {
     configureBindings();
@@ -48,7 +48,7 @@ public class RobotContainer {
   }
 
   private Arm createArm() {
-    int id = Constants.motorPort;
+    int id = Constants.armConstants.motorPort;
     if (id < 0) {
       return null;
     }
@@ -73,7 +73,8 @@ public class RobotContainer {
       public boolean isReady() {
         return true;
       }
-    } : new Claw.IO() {};
+    } : new Claw.IO() {
+    };
     Claw claw = new Claw(clawIO);
 
     Elevator elevator = simulation
@@ -98,8 +99,9 @@ public class RobotContainer {
       DriveIOSim sim = new DriveIOSim();
       drive = new Drive(sim, sim::readVision);
       tagPose = id -> id == DriveIOSim.SIM_BAY_ID
-          ? Optional.of(DriveIOSim.SIM_BAY) : Optional.empty();
-      bayIds = new int[] {DriveIOSim.SIM_BAY_ID};
+          ? Optional.of(DriveIOSim.SIM_BAY)
+          : Optional.empty();
+      bayIds = new int[] { DriveIOSim.SIM_BAY_ID };
       standoffMeters = 0.50;
     } else {
       if (!driveCanIdsAreValid()) {
@@ -128,12 +130,12 @@ public class RobotContainer {
 
   private boolean driveCanIdsAreValid() {
     Set<Integer> reservedIds = new HashSet<>();
-    reservedIds.add(Constants.motorPort);
-    reservedIds.add(Constants.INTAKE.canId());
-    reservedIds.add(Constants.INDEXER.canId());
+    reservedIds.add(Constants.armConstants.motorPort);
+    reservedIds.add(Constants.Intake.INTAKE.canId());
+    reservedIds.add(Constants.Intake.INDEXER.canId());
     int[] driveIds = {
-      DriveConstants.LEFT_FRONT_CAN, DriveConstants.LEFT_REAR_CAN,
-      DriveConstants.RIGHT_FRONT_CAN, DriveConstants.RIGHT_REAR_CAN
+        DriveConstants.LEFT_FRONT_CAN, DriveConstants.LEFT_REAR_CAN,
+        DriveConstants.RIGHT_FRONT_CAN, DriveConstants.RIGHT_REAR_CAN
     };
     for (int id : driveIds) {
       if (id < 0) {
@@ -150,25 +152,25 @@ public class RobotContainer {
   }
 
   private void configureRollerBindings() {
-    int intakeId = Constants.INTAKE.canId();
-    int indexerId = Constants.INDEXER.canId();
+    int intakeId = Constants.Intake.INTAKE.canId();
+    int indexerId = Constants.Intake.INDEXER.canId();
 
     if (intakeId >= 0 && intakeId == indexerId) {
       DriverStation.reportError("Intake e Indexer têm o mesmo CAN ID", false);
       return;
     }
 
-    bindRoller("Intake", Constants.INTAKE, controller.rightBumper(), Intake::new);
-    bindRoller("Indexer", Constants.INDEXER, controller.leftBumper(), Indexer::new);
+    bindRoller("Intake", Constants.Intake.INTAKE, controller.rightBumper(), Intake::new);
+    bindRoller("Indexer", Constants.Intake.INDEXER, controller.leftBumper(), Indexer::new);
   }
 
   private void bindRoller(
-      String name, Constants.RollerSettings settings, Trigger button,
+      String name, Constants.Intake.RollerSettings settings, Trigger button,
       Supplier<Roller> createRoller) {
     if (settings.canId() < 0) {
       return;
     }
-    if (settings.canId() > 62 || settings.canId() == Constants.motorPort) {
+    if (settings.canId() > 62 || settings.canId() == Constants.armConstants.motorPort) {
       DriverStation.reportError(name + ": CAN ID inválido ou já usado pelo braço", false);
       return;
     }
@@ -183,9 +185,9 @@ public class RobotContainer {
     }
     // Sobe, espera 1 segundo e desce.
     return Commands.sequence(
-            arm.irPara(Constants.LimitsProtection.maxAngulationArm),
-            Commands.waitSeconds(1.0),
-            arm.irPara(Constants.LimitsProtection.minAngulationArm))
+        arm.irPara(Constants.LimitsProtection.maxAngulationArm),
+        Commands.waitSeconds(1.0),
+        arm.irPara(Constants.LimitsProtection.minAngulationArm))
         .withName("AutoBraco");
   }
 }
