@@ -1,9 +1,11 @@
 package frc.robot.subsystems.elevator;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants;
 
 public final class Elevator extends SubsystemBase {
   public interface IO {
@@ -15,50 +17,65 @@ public final class Elevator extends SubsystemBase {
     default void update() {}
   }
 
-  private final IO io;
-  private final double levelOneMeters;
-  private final double levelTwoMeters;
-  private double targetMeters = Double.NaN;
+  // Janela inicial de bancada, medida a partir do zero calibrado do carro.
+  private static final double MAX_TRAVEL_METERS = 0.12;
+  private static final double LEVEL_ONE_METERS = 0.05;
+  private static final double LEVEL_TWO_METERS = 0.10;
+  private static final double MAX_REFERENCE_SPEED_MPS = 0.025;
 
-  public Elevator(IO io, double levelOneMeters, double levelTwoMeters) {
+  private final IO io;
+  private double targetMeters = Double.NaN;
+  private double referenceMeters = Double.NaN;
+
+  public Elevator(IO io) {
     this.io = io;
-    this.levelOneMeters = levelOneMeters;
-    this.levelTwoMeters = levelTwoMeters;
   }
 
   public Command levelOne() {
-    return runOnce(() -> requestHeight(levelOneMeters)).withName("ElevatorLevelOne");
+    return runOnce(() -> requestHeight(LEVEL_ONE_METERS)).withName("ElevatorLevelOne");
   }
 
   public Command levelTwo() {
-    return runOnce(() -> requestHeight(levelTwoMeters)).withName("ElevatorLevelTwo");
+    return runOnce(() -> requestHeight(LEVEL_TWO_METERS)).withName("ElevatorLevelTwo");
   }
 
-  private boolean canTrackPosition() {
-    return io.isReady() && Double.isFinite(io.positionMeters())
-        && Double.isFinite(levelOneMeters) && levelOneMeters >= 0.0
-        && Double.isFinite(levelTwoMeters) && levelTwoMeters > levelOneMeters;
+  private boolean canTrackPosition(double measuredMeters) {
+    return io.isReady() && Double.isFinite(measuredMeters)
+        && measuredMeters >= 0.0 && measuredMeters <= MAX_TRAVEL_METERS;
   }
 
   private void requestHeight(double meters) {
-    if (!canTrackPosition()) {
-      DriverStation.reportWarning("Elevador: referência, feedback ou alturas indisponíveis", false);
+    double measuredMeters = io.positionMeters();
+    if (!DriverStation.isTeleopEnabled() || !canTrackPosition(measuredMeters)) {
+      DriverStation.reportWarning("Elevador: feedback indisponível ou fora da janela de bancada", false);
       return;
     }
-    io.setPositionMeters(meters);
-    targetMeters = meters;
+    referenceMeters = measuredMeters;
+    targetMeters = MathUtil.clamp(meters, 0.0, MAX_TRAVEL_METERS);
   }
 
   @Override
   public void periodic() {
     io.update();
-    boolean ready = canTrackPosition();
+    double measuredMeters = io.positionMeters();
+    boolean ready = canTrackPosition(measuredMeters);
     if (Double.isFinite(targetMeters) && (!DriverStation.isTeleopEnabled() || !ready)) {
       io.stop();
       targetMeters = Double.NaN;
+      referenceMeters = Double.NaN;
+    } else if (Double.isFinite(targetMeters)) {
+      double stepMeters = MAX_REFERENCE_SPEED_MPS * Constants.LOOP_PERIOD;
+      // Limita o avanço da referência em relação ao carro mesmo se ele travar.
+      double next = referenceMeters + MathUtil.clamp(targetMeters - referenceMeters,
+          -stepMeters, stepMeters);
+      double low = Math.max(0.0, measuredMeters - 0.005);
+      double high = Math.min(MAX_TRAVEL_METERS, measuredMeters + 0.005);
+      referenceMeters = MathUtil.clamp(next, low, high);
+      io.setPositionMeters(referenceMeters);
     }
     SmartDashboard.putBoolean("Elevator/Ready", ready);
-    SmartDashboard.putNumber("Elevator/PositionMeters", io.positionMeters());
+    SmartDashboard.putNumber("Elevator/PositionMeters", measuredMeters);
+    SmartDashboard.putNumber("Elevator/ReferenceMeters", referenceMeters);
     SmartDashboard.putNumber("Elevator/TargetMeters", targetMeters);
   }
 }

@@ -77,8 +77,8 @@ public class RobotContainer {
     Claw claw = new Claw(clawIO);
 
     Elevator elevator = simulation
-        ? new Elevator(new ElevatorSim(), 0.20, 0.45)
-        : new Elevator(new Elevator.IO() {}, Double.NaN, Double.NaN);
+        ? new Elevator(new ElevatorSim())
+        : new Elevator(new Elevator.IO() {});
 
     Trigger teleop = new Trigger(DriverStation::isTeleopEnabled);
     Trigger openClaw = controller.rightTrigger();
