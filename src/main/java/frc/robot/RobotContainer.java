@@ -14,7 +14,9 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.commands.BayAlignment;
 import frc.robot.subsystems.arm.Arm;
+import frc.robot.subsystems.NeoEndStops;
 import frc.robot.subsystems.claw.Claw;
+import frc.robot.subsystems.claw.ClawNeo;
 import frc.robot.subsystems.drivetrain.Drive;
 import frc.robot.subsystems.drivetrain.DriveConstants;
 import frc.robot.subsystems.drivetrain.DriveIOSim;
@@ -22,6 +24,7 @@ import frc.robot.subsystems.drivetrain.DriveIOSparkMax;
 import frc.robot.subsystems.drivetrain.LimelightVision;
 import frc.robot.subsystems.drivetrain.VisionConstants;
 import frc.robot.subsystems.elevator.Elevator;
+import frc.robot.subsystems.elevator.ElevatorNeo;
 import frc.robot.subsystems.elevator.ElevatorSim;
 import frc.robot.subsystems.indexer.Indexer;
 import frc.robot.subsystems.intake.Intake;
@@ -73,13 +76,12 @@ public class RobotContainer {
       public boolean isReady() {
         return true;
       }
-    } : new Claw.IO() {
-    };
+    } : createClawIO();
     Claw claw = new Claw(clawIO);
 
     Elevator elevator = simulation
         ? new Elevator(new ElevatorSim())
-        : new Elevator(new Elevator.IO() {});
+        : new Elevator(createElevatorIO());
 
     Trigger teleop = new Trigger(DriverStation::isTeleopEnabled);
     Trigger openClaw = controller.rightTrigger();
@@ -88,6 +90,46 @@ public class RobotContainer {
     openClaw.and(teleop).onTrue(claw.moveTo(Claw.Position.OPEN));
     controller.a().and(teleop).onTrue(elevator.levelOne());
     controller.x().and(teleop).onTrue(elevator.levelTwo());
+  }
+
+  private Claw.IO createClawIO() {
+    double volts = Constants.CLAW_MOVE_VOLTS;
+    if (Double.isFinite(volts) && volts > 0.0 && volts <= 3.0
+        && endStopsConfigured(Constants.CLAW_NEO, Constants.ELEVATOR_NEO)) {
+      return new ClawNeo(createNeoEndStops(Constants.CLAW_NEO), volts);
+    }
+    return new Claw.IO() {};
+  }
+
+  private Elevator.IO createElevatorIO() {
+    double scale = Constants.ELEVATOR_METERS_PER_MOTOR_TURN;
+    if (Double.isFinite(scale) && scale > 0.0
+        && endStopsConfigured(Constants.ELEVATOR_NEO, Constants.CLAW_NEO)) {
+      return new ElevatorNeo(createNeoEndStops(Constants.ELEVATOR_NEO), scale);
+    }
+    return new Elevator.IO() {};
+  }
+
+  private boolean endStopsConfigured(Constants.NeoMechanism mechanism, Constants.NeoMechanism other) {
+    int can = mechanism.can();
+    int low = mechanism.lowerDio();
+    int high = mechanism.upperDio();
+    return can >= 0 && can <= 62 && can != other.can() && can != Constants.armConstants.motorPort
+        && can != Constants.Intake.INTAKE.canId() && can != Constants.Intake.INDEXER.canId()
+        && can != DriveConstants.LEFT_FRONT_CAN && can != DriveConstants.LEFT_REAR_CAN
+        && can != DriveConstants.RIGHT_FRONT_CAN && can != DriveConstants.RIGHT_REAR_CAN
+        && low != high && dioAvailable(low, other) && dioAvailable(high, other);
+  }
+
+  private boolean dioAvailable(int channel, Constants.NeoMechanism other) {
+    return channel >= 0 && channel < 26 && channel != other.lowerDio() && channel != other.upperDio()
+        && channel != DriveConstants.LEFT_ENCODER_A && channel != DriveConstants.LEFT_ENCODER_B
+        && channel != DriveConstants.RIGHT_ENCODER_A && channel != DriveConstants.RIGHT_ENCODER_B;
+  }
+
+  private NeoEndStops createNeoEndStops(Constants.NeoMechanism mechanism) {
+    return new NeoEndStops(mechanism.can(), mechanism.lowerDio(), mechanism.upperDio(),
+        mechanism.pressedValue(), mechanism.inverted(), mechanism.currentLimit());
   }
 
   private void configureDrive() {
@@ -133,6 +175,8 @@ public class RobotContainer {
     reservedIds.add(Constants.armConstants.motorPort);
     reservedIds.add(Constants.Intake.INTAKE.canId());
     reservedIds.add(Constants.Intake.INDEXER.canId());
+    reservedIds.add(Constants.CLAW_NEO.can());
+    reservedIds.add(Constants.ELEVATOR_NEO.can());
     int[] driveIds = {
         DriveConstants.LEFT_FRONT_CAN, DriveConstants.LEFT_REAR_CAN,
         DriveConstants.RIGHT_FRONT_CAN, DriveConstants.RIGHT_REAR_CAN

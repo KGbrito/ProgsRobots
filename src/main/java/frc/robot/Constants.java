@@ -60,4 +60,13 @@ public final class Constants {
     public static final double Tolerance = Math.toRadians(2.0);
   }
 
+
+  public record NeoMechanism(int can, int lowerDio, int upperDio,
+      boolean pressedValue, boolean inverted, int currentLimit) {}
+
+  // Para o elevador, inferior = zero; para a garra, inferior = fechada.
+  public static final NeoMechanism ELEVATOR_NEO = new NeoMechanism(-1, -1, -1, false, false, 20);
+  public static final NeoMechanism CLAW_NEO = new NeoMechanism(-1, -1, -1, false, false, 20);
+  public static final double ELEVATOR_METERS_PER_MOTOR_TURN = Double.NaN;
+  public static final double CLAW_MOVE_VOLTS = Double.NaN;
 }

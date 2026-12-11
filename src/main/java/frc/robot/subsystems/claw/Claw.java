@@ -11,6 +11,7 @@ public final class Claw extends SubsystemBase {
   public interface IO {
     default boolean isReady() { return false; }
     default void setPosition(Position position) {}
+    default void update() {}
   }
 
   private final IO io;
@@ -33,6 +34,7 @@ public final class Claw extends SubsystemBase {
 
   @Override
   public void periodic() {
+    io.update();
     SmartDashboard.putBoolean("Claw/Ready", io.isReady());
     SmartDashboard.putString("Claw/RequestedPosition",
         requestedPosition == null ? "UNSET" : requestedPosition.name());

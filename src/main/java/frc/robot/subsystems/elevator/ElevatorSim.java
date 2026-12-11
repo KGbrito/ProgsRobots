@@ -4,9 +4,11 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj.DriverStation;
 
 public final class ElevatorSim implements Elevator.IO {
-  private static final double STEP_METERS = 0.01;
+  private static final double PERIOD_SECONDS = 0.02;
+  private static final double MAX_SPEED_MPS = 0.10;
+  private static final double SPEED_PER_VOLT = 0.08;
   private double positionMeters;
-  private double targetMeters;
+  private double voltage;
 
   @Override
   public boolean isReady() {
@@ -19,19 +21,15 @@ public final class ElevatorSim implements Elevator.IO {
   }
 
   @Override
-  public void setPositionMeters(double meters) {
-    targetMeters = meters;
-  }
-
-  @Override
-  public void stop() {
-    targetMeters = positionMeters;
+  public void setVoltage(double volts) {
+    voltage = volts;
   }
 
   @Override
   public void update() {
     if (DriverStation.isTeleopEnabled()) {
-      positionMeters += MathUtil.clamp(targetMeters - positionMeters, -STEP_METERS, STEP_METERS);
+      double speed = MathUtil.clamp(voltage * SPEED_PER_VOLT, -MAX_SPEED_MPS, MAX_SPEED_MPS);
+      positionMeters = Math.max(0.0, positionMeters + speed * PERIOD_SECONDS);
     }
   }
 }
